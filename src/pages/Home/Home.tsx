@@ -35,10 +35,8 @@ export const HomePage = () => {
         ctaLabel="Ver proyectos"
         ctaHref="/projects"
         background="muted"
-        /* The section says a selection of projects exists and then showed nothing. The six apps
-            are the evidence for its own claim, and they go through the featured slot the
-            technology marquee already uses, so this shared section is not changed to make room. */
         featuredItems={<ProjectIconStrip />}
+        animation="fade-up"
       />
       <SectionSummary
         id="technologies-summary"
@@ -48,6 +46,7 @@ export const HomePage = () => {
         ctaHref="/technologies"
         background="default"
         featuredItems={<TechnologyMarquee />}
+        animation="slide-left"
       />
       <SectionSummary
         id="about-summary"
@@ -56,6 +55,7 @@ export const HomePage = () => {
         ctaLabel="Conocé más"
         ctaHref="/about"
         background="muted"
+        animation="fade-down"
       />
       {/* The closing band is not a SectionSummary. specs/020: it carries the address as its
           subject, at display size, as one clickable link with a diagonal arrow, and the shared

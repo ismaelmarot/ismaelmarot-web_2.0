@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import {
   StyledHeroSection,
   StyledHeroBody,
@@ -43,6 +44,25 @@ export const Hero = ({
   secondaryCta,
 }: HeroProps) => {
   const { ctaRef, secondaryCtaRef } = useHero();
+  const headlineRef = useRef<HTMLHeadingElement>(null);
+  const titleRef = useRef<HTMLParagraphElement>(null);
+  const taglineRef = useRef<HTMLParagraphElement>(null);
+  const ctaGroupRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const sequence = [
+      { el: headlineRef.current, cls: 'animate-fade-in', delay: 0 },
+      { el: titleRef.current, cls: 'animate-fade-in', delay: 300 },
+      { el: taglineRef.current, cls: 'animate-fade-in-up', delay: 600 },
+      { el: ctaGroupRef.current, cls: 'animate-scale-in', delay: 900 },
+    ];
+    sequence.forEach(({ el, cls, delay }) => {
+      if (el) {
+        el.style.animationDelay = `${delay}ms`;
+        el.classList.add(cls);
+      }
+    });
+  }, []);
 
   return (
     <StyledHeroSection
@@ -63,10 +83,10 @@ export const Hero = ({
       <StyledHeroBand data-testid="hero-band" data-header-contrast="dark">
         <Container size="xl" padding="lg">
           <StyledHeroIdentity>
-            <StyledHeroHeadline as="h1">
+            <StyledHeroHeadline ref={headlineRef} as="h1">
               <span>{name}</span>
             </StyledHeroHeadline>
-            <StyledHeroTagline as="p" $variant="title">{title}</StyledHeroTagline>
+            <StyledHeroTagline ref={titleRef} as="p" $variant="title">{title}</StyledHeroTagline>
           </StyledHeroIdentity>
         </Container>
       </StyledHeroBand>
@@ -74,10 +94,10 @@ export const Hero = ({
       <StyledHeroBody size="xl" padding="lg" data-testid="hero-body">
         <StyledHero data-testid="hero-block">
           <StyledHeroContent>
-            <StyledHeroTagline as="p" $variant="description">{tagline}</StyledHeroTagline>
+            <StyledHeroTagline ref={taglineRef} as="p" $variant="description">{tagline}</StyledHeroTagline>
 
             {(cta || secondaryCta) && (
-              <StyledHeroCtaGroup>
+              <StyledHeroCtaGroup ref={ctaGroupRef}>
                 {cta && (
                   <StyledHeroCta
                     as={Link}

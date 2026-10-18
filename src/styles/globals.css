@@ -239,25 +239,55 @@ select:focus-visible,
   }
 }
 
+@keyframes fadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Animation Classes */
 .animate-fade-in-up {
-  animation: fadeInUp var(--duration-normal) var(--ease-out) forwards;
+  animation: fadeInUp var(--duration-slow) var(--ease-out) forwards;
 }
 
 .animate-fade-in {
-  animation: fadeIn var(--duration-normal) var(--ease-out) forwards;
+  animation: fadeIn var(--duration-slow) var(--ease-out) forwards;
 }
 
 .animate-slide-in-left {
-  animation: slideInLeft var(--duration-normal) var(--ease-out) forwards;
+  animation: slideInLeft var(--duration-slow) var(--ease-out) forwards;
 }
 
 .animate-slide-in-right {
-  animation: slideInRight var(--duration-normal) var(--ease-out) forwards;
+  animation: slideInRight var(--duration-slow) var(--ease-out) forwards;
 }
 
 .animate-scale-in {
-  animation: scaleIn var(--duration-normal) var(--ease-out) forwards;
+  animation: scaleIn var(--duration-slow) var(--ease-out) forwards;
+}
+
+.animate-fade-down {
+  animation: fadeDown var(--duration-slow) var(--ease-out) forwards;
+}
+
+.animate-slide-up {
+  animation: slideUp var(--duration-slow) var(--ease-out) forwards;
 }
 
 .animate-stagger-container {
@@ -270,7 +300,7 @@ select:focus-visible,
 
 .animate-stagger-item {
   opacity: 0;
-  animation: fadeInUp var(--duration-normal) var(--ease-out) forwards;
+  animation: fadeInUp var(--duration-slow) var(--ease-out) forwards;
 }
 
 .animate-stagger-container.is-visible .stagger-0 { animation-delay: 0ms; }
@@ -291,6 +321,8 @@ select:focus-visible,
   .animate-slide-in-left,
   .animate-slide-in-right,
   .animate-scale-in,
+  .animate-fade-down,
+  .animate-slide-up,
   .animate-stagger-item {
     animation: none !important;
     opacity: 1 !important;

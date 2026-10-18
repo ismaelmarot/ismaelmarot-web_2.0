@@ -233,7 +233,7 @@
   /* Motion */
   --duration-fast: 120ms;
   --duration-normal: 200ms;
-  --duration-slow: 300ms;
+  --duration-slow: 500ms;
   /* One full lap of the technology marquee. With the category names removed a copy measures
      roughly 3270px, and 80s works out near 41px/s: the 1024px window refreshes about every
      25 seconds, which is slow enough to read the pills as they pass. */
