@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import {
   StyledContactBand,
   StyledContactBandInner,
@@ -48,6 +51,21 @@ export interface ContactBandProps {
  */
 export const ContactBand = ({ email, displayEmail, redes, tagline }: ContactBandProps) => {
   const derived = useContactBand();
+  const prefersReducedMotion = useReducedMotion();
+  const { ref, isIntersecting } = useIntersectionObserver<HTMLElement>({
+    threshold: 0.2,
+    triggerOnce: true,
+  });
+  const [hasAnimated, setHasAnimated] = useState(false);
+
+  useEffect(() => {
+    if (isIntersecting && !hasAnimated && !prefersReducedMotion) {
+      const timeoutId = setTimeout(() => {
+        setHasAnimated(true);
+      }, 400);
+      return () => clearTimeout(timeoutId);
+    }
+  }, [isIntersecting, hasAnimated, prefersReducedMotion]);
 
   const destino = email ?? derived.email;
   const direccion = displayEmail ?? derived.displayEmail;
@@ -55,10 +73,21 @@ export const ContactBand = ({ email, displayEmail, redes, tagline }: ContactBand
   const frase = tagline ?? derived.tagline;
 
   return (
-    <StyledContactBand id="contact-summary" aria-label="Contacto">
+    <StyledContactBand
+      ref={ref}
+      id="contact-summary"
+      aria-label="Contacto"
+    >
       <StyledContactBandInner data-testid="contact-band-inner">
         <StyledContactBandCopy>
-          <StyledContactBandTitle>¿Tienes un proyecto?</StyledContactBandTitle>
+          <StyledContactBandTitle>
+            <span
+              className={!prefersReducedMotion && hasAnimated ? 'glow-ltr' : undefined}
+              data-glow-text="¿Tienes un proyecto?"
+            >
+              ¿Tienes un proyecto?
+            </span>
+          </StyledContactBandTitle>
           {/* specs/025: the sentence is copy, so it comes from siteConfig rather than from here.
               A paragraph and not a second heading, because the band keeps exactly one voice. */}
           <StyledContactBandDescription data-testid="contact-tagline">

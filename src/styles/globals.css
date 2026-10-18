@@ -261,6 +261,17 @@ select:focus-visible,
   }
 }
 
+@keyframes glowLTR {
+  from {
+    background-position: 0% center;
+  }
+  to {
+    background-position: 200% center;
+  }
+}
+
+
+
 /* Animation Classes */
 .animate-fade-in-up {
   animation: fadeInUp var(--duration-slow) var(--ease-out) forwards;
@@ -289,6 +300,33 @@ select:focus-visible,
 .animate-slide-up {
   animation: slideUp var(--duration-slow) var(--ease-out) forwards;
 }
+
+.glow-ltr {
+  position: relative;
+  display: inline-block;
+}
+
+.glow-ltr::after {
+  content: attr(data-glow-text);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  background: linear-gradient(
+    120deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.85) 50%,
+    transparent 60%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: glowLTR 2200ms var(--ease-out) forwards;
+  pointer-events: none;
+}
+
+
 
 .animate-stagger-container {
   opacity: 0;
@@ -323,6 +361,7 @@ select:focus-visible,
   .animate-scale-in,
   .animate-fade-down,
   .animate-slide-up,
+  .glow-ltr::after,
   .animate-stagger-item {
     animation: none !important;
     opacity: 1 !important;

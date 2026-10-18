@@ -19,7 +19,7 @@ export interface SectionSummaryProps {
   ctaHref: string;
   featuredItems?: React.ReactNode;
   background?: 'default' | 'muted';
-  animation?: 'fade-up' | 'fade' | 'scale' | 'slide-left' | 'slide-right' | 'fade-down' | 'slide-up';
+  animation?: 'fade-up' | 'fade' | 'scale' | 'slide-left' | 'slide-right' | 'fade-down' | 'slide-up' | 'glow';
 }
 
 const ANIMATION_CLASS: Record<NonNullable<SectionSummaryProps['animation']>, string> = {
@@ -30,6 +30,7 @@ const ANIMATION_CLASS: Record<NonNullable<SectionSummaryProps['animation']>, str
   'slide-right': 'animate-slide-in-right',
   'fade-down': 'animate-fade-down',
   'slide-up': 'animate-slide-up',
+  'glow': 'glow-ltr',
 };
 
 export const SectionSummary = ({
@@ -69,7 +70,14 @@ export const SectionSummary = ({
       aria-label={title}
     >
       <StyledSectionSummaryContent className={animationClass}>
-        <StyledSectionSummaryTitle as="h2">{title}</StyledSectionSummaryTitle>
+        <StyledSectionSummaryTitle as="h2">
+          <span
+            className={animationClass}
+            data-glow-text={title}
+          >
+            {title}
+          </span>
+        </StyledSectionSummaryTitle>
         <StyledSectionSummaryDescription as="p">{description}</StyledSectionSummaryDescription>
         <StyledSectionSummaryCta as={Link} to={ctaHref}>
           {ctaLabel}

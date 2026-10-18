@@ -36,7 +36,7 @@ export const HomePage = () => {
         ctaHref="/projects"
         background="muted"
         featuredItems={<ProjectIconStrip />}
-        animation="fade-up"
+        animation="glow"
       />
       <SectionSummary
         id="technologies-summary"
@@ -46,7 +46,7 @@ export const HomePage = () => {
         ctaHref="/technologies"
         background="default"
         featuredItems={<TechnologyMarquee />}
-        animation="slide-left"
+        animation="glow"
       />
       <SectionSummary
         id="about-summary"
@@ -55,7 +55,7 @@ export const HomePage = () => {
         ctaLabel="Conocé más"
         ctaHref="/about"
         background="muted"
-        animation="fade-down"
+        animation="glow"
       />
       {/* The closing band is not a SectionSummary. specs/020: it carries the address as its
           subject, at display size, as one clickable link with a diagonal arrow, and the shared
