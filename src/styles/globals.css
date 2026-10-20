@@ -20,14 +20,22 @@ html {
    the attribute is what scopes it: useScrollSnap sets it while the landing page is mounted and removes
    it on unmount. Set globally it would reach every route, including /projects and its carousel.
 
-   `proximity`, not `mandatory`. The landing page's footer is 182px and is not a snap point, so under
-   `mandatory` a visitor who scrolls into it is pulled back to the last band. `proximity` also leaves a
-   hard flick, find-on-page and hash links alone.
+   `mandatory` on desktop and `proximity` on mobile. The request is that on desktop the scroll move
+   section by section, so a visitor cannot stop between two bands; on mobile the gesture keeps a resting
+   place without being forced, which is what a short document on a small screen wants. The attribute is
+   the literal `y`, never `y mandatory`: the selector is `html[data-scroll-snap='y']` and the strictness
+   lives here, per breakpoint.
 
    `scroll-padding-top` above is what keeps a snapped band below the 52px header. The bands therefore do
    NOT declare scroll-margin-top: the two would apply that offset twice. */
 html[data-scroll-snap='y'] {
-  scroll-snap-type: y proximity;
+  scroll-snap-type: y mandatory;
+}
+
+@media (max-width: 767px) {
+  html[data-scroll-snap='y'] {
+    scroll-snap-type: y proximity;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -39,7 +47,7 @@ html[data-scroll-snap='y'] {
      for reduced motion has not asked to be moved. Not requested by the maintainer and decided here
      rather than left implicit — delete this block to put it back. */
   html[data-scroll-snap='y'] {
-    scroll-snap-type: none;
+    scroll-snap-type: none !important;
   }
 }
 
@@ -261,14 +269,9 @@ select:focus-visible,
   }
 }
 
-@keyframes glowLTR {
-  from {
-    background-position: 0% center;
-  }
-  to {
-    background-position: 200% center;
-  }
-}
+
+
+
 
 
 
@@ -301,30 +304,9 @@ select:focus-visible,
   animation: slideUp var(--duration-slow) var(--ease-out) forwards;
 }
 
-.glow-ltr {
-  position: relative;
-  display: inline-block;
-}
 
-.glow-ltr::after {
-  content: attr(data-glow-text);
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  background: linear-gradient(
-    120deg,
-    transparent 40%,
-    rgba(255, 255, 255, 0.85) 50%,
-    transparent 60%
-  );
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: glowLTR 2200ms var(--ease-out) forwards;
-  pointer-events: none;
-}
+
+
 
 
 
@@ -361,7 +343,7 @@ select:focus-visible,
   .animate-scale-in,
   .animate-fade-down,
   .animate-slide-up,
-  .glow-ltr::after,
+
   .animate-stagger-item {
     animation: none !important;
     opacity: 1 !important;

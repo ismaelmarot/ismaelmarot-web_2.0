@@ -3,6 +3,17 @@ import { tokens } from '@/styles/tokens';
 import { Section } from '@/components/common/Section';
 import { Container } from '@/components/common/Container';
 
+/* specs/030, FR-006. The four voices of the Hero appear in order on page load: the name, the title, the
+   tagline and the buttons. Each animation uses `both` as its fill mode, which holds the from-state
+   (opacity 0) during the delay — that is what keeps a voice invisible until its turn rather than letting
+   it flash in and then animate. The duration is --duration-slow so the reveal is slow and smooth, and
+   reduced motion turns the animation off rather than leaving the voices hidden. */
+const noMotion = css`
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+`;
+
 /* The Hero section with its top padding removed, so the band can start at y:0 and the fixed header
    rests on black instead of over white.
 
@@ -167,6 +178,11 @@ export const StyledHeroHeadline = styled.h1`
   span {
     display: block;
   }
+
+  /* specs/030, FR-006: first voice, no delay. */
+  animation: fadeIn var(--duration-slow) var(--ease-out) both;
+  animation-delay: 0ms;
+  ${noMotion}
 `;
 
 export const StyledHeroTagline = styled.p<{ $variant?: 'title' | 'description' }>`
@@ -186,6 +202,14 @@ export const StyledHeroTagline = styled.p<{ $variant?: 'title' | 'description' }
   color: ${({ $variant }) =>
     $variant === 'description' ? 'var(--color-text-secondary)' : tokens.colors.white};
   max-width: 700px;
+
+  /* specs/030, FR-006: second voice on the black band, third below it. The title fades in, the tagline
+     rises into place; the delay is what sequences them. */
+  animation: ${({ $variant }) =>
+      $variant === 'description' ? 'fadeInUp' : 'fadeIn'}
+    var(--duration-slow) var(--ease-out) both;
+  animation-delay: ${({ $variant }) => ($variant === 'title' ? '120ms' : '240ms')};
+  ${noMotion}
 `;
 
 export const StyledHeroCtaGroup = styled.div`
@@ -194,6 +218,11 @@ export const StyledHeroCtaGroup = styled.div`
   justify-content: center;
   gap: ${tokens.space[4]};
   margin-top: ${tokens.space[4]};
+
+  /* specs/030, FR-006: last voice, after the tagline. */
+  animation: scaleIn var(--duration-slow) var(--ease-out) both;
+  animation-delay: 360ms;
+  ${noMotion}
 `;
 
 export const StyledHeroCta = styled.a<{ $variant?: 'primary' | 'ghost' }>`

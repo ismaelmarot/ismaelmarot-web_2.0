@@ -52,11 +52,9 @@ export const StyledHeader = styled.header<{
           backdrop-filter: none;
         `
       : css`
-          background-color: color-mix(in srgb, var(--color-bg) 82%, transparent);
-          backdrop-filter: blur(12px) saturate(180%);
-          -webkit-backdrop-filter: blur(12px) saturate(180%);
+          background-color: var(--color-bg);
+          backdrop-filter: blur(12px);
           border-bottom: 1px solid var(--color-border);
-          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.06);
         `)}
 `;
 

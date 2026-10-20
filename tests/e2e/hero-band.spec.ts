@@ -70,6 +70,18 @@ test.describe('La banda del Hero y el bloque de texto, medidos en el navegador',
        `document.fonts.ready` resolves when the pending loads finish or fail, so a run with no access
        to fonts.googleapis.com is not made to wait for a font that will never arrive. */
     await page.evaluate(() => document.fonts.ready);
+
+    /* Waits for the Hero's entrance animations to finish before anything measures a position. specs/030
+       gives the name, title, tagline and buttons a transform during the reveal, and `getBoundingClientRect`
+       reads the transformed box, so a measurement taken mid-reveal is wrong by the transform's amount —
+       the tagline reads 20px lower and the band-to-tagline gap fails by exactly that. */
+    await page.waitForFunction(() => {
+      const voces = document.querySelectorAll('#hero h1, #hero p, [data-testid="hero-cta-group"]');
+      return (
+        voces.length > 0 &&
+        Array.from(voces).every((el) => el.getAnimations().every((a) => a.playState === 'finished'))
+      );
+    });
   };
 
   /* Waits for the section to reach the height it settles at before anything measures it.

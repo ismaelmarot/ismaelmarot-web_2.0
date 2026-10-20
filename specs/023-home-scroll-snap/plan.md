@@ -28,7 +28,7 @@ horizontal snapping is untouched (FR-011)
 | I. Component-First | No new component. The bands exist; they gain one declaration. |
 | II. Type Safety | The hook returns `void` and takes `boolean`. Nothing to type loosely. |
 | III. Testing | Computed styles for the type, real scrolling for the rest. The attribute's removal is asserted because a leaked attribute is the failure mode. |
-| IV. A11y & Performance | **The substance is a11y**: reduced motion is honoured, and `proximity` rather than `mandatory` is what keeps find-on-page and the short footer usable. |
+| IV. A11y & Performance | **The substance is a11y**: reduced motion is honoured, and the footer's `end` alignment keeps it reachable under `mandatory`. |
 | V. Design Principles | A rhythm marker on a long scroll. No new visual element. |
 | VI. YAGNI | No wrapper component, no context, no store. An attribute is the whole mechanism. |
 | Styling | One rule in the existing `globals.css`, beside the `scroll-behavior` it is related to. |
@@ -50,23 +50,24 @@ nowhere else, so their alignment declarations are inert on every other route wit
 descendant selector, and every band reached through it — would need a hook, a class, and five selectors
 to achieve what an attribute and five static declarations achieve.
 
-## Why `proximity` and not `mandatory`
+## Why `mandatory` on desktop and `proximity` on mobile
 
-Stated once here rather than three times.
+The request is that on a desktop the scroll move section by section: the visitor stops at a band and
+cannot rest between two. `mandatory` is the only strictness that guarantees that.
 
-`mandatory` would satisfy the request more literally and would break three things the landing page
-actually has:
+The one cost of `mandatory` on this page is the footer, which is shorter than the viewport. Under a
+`start` alignment it is unreachable — its top edge is below the last scroll the document can reach — and
+the browser pulls the visitor back to the last band. The fix is one declaration on the footer:
+`scroll-snap-align: end`, which aligns its bottom edge with the viewport's bottom edge, exactly the last
+reachable position. That is the only adjustment `mandatory` required.
 
-1. **The footer is 182px.** It is not a snap point, so a visitor who scrolls into it is pulled back to
-   the last band. With `proximity` the document ends where it ends.
-2. **Find-on-page and hash links stop working reliably.** A mandatory container re-snaps after the
-   browser's own jump, which fights the visitor's intent.
-3. **A flick cannot cross a band.** That removes the ability to reach the bottom of a long page quickly,
-   which is a real need on a 5000px document.
+On a phone the gesture keeps a resting place rather than being forced, which is `proximity`: a short
+document on a small screen does not want to be snapped. The strictness lives in the stylesheet, per
+breakpoint, behind the `data-scroll-snap='y'` attribute.
 
-The maintainer chose `proximity` with those three in front of them. **The cost of that choice is that the
-feature cannot be asserted from CSS**: there is no state to read, so the browser test has to scroll,
-release, and measure where the page stopped.
+The attribute's value is the literal `y` and never `y mandatory`, because the selector is
+`html[data-scroll-snap='y']`. Setting the attribute to `y mandatory` was the bug this feature shipped
+with: the rule never matched and `<html>` computed `none`, so no snapping happened at all.
 
 ## The one thing this feature gets wrong on purpose
 
@@ -85,8 +86,9 @@ likely way for this to do damage.
 would notice. So it is asserted directly.
 
 **The behaviour itself** — scroll to a point just short of a band, stop, and measure where the page
-rested. Then do the same with a fast flick and confirm it did *not* snap, which is the property that
-distinguishes `proximity` from `mandatory` and the one worth a test of its own.
+rested. Then do the same with a fast flick on a desktop viewport and confirm it *did* snap to a band,
+which is the property that distinguishes `mandatory` from `proximity` and the one worth a test of its
+own. On a mobile viewport the same flick is left alone.
 
 **Not measured**: whether it feels right. Nothing here asserts that a visitor enjoys the rhythm, only that
 the page settles where the specification says and that it does not trap them.

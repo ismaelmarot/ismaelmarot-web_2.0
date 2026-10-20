@@ -13,10 +13,10 @@ import { useEffect } from 'react';
  * declarations are inert everywhere else without a condition. That asymmetry is why this is one hook and
  * not a context, a store or a wrapper.
  *
- * `proximity` rather than `mandatory`, per the specification. It offers a resting place without removing
- * the others: a hard flick still crosses several bands, find-on-page and hash links still land where they
- * were aimed, and the 182px footer — not a snap point — is reachable rather than being pulled back out to
- * the last band.
+ * The attribute value is the literal `y`, because the stylesheet's selector is
+ * `html[data-scroll-snap='y']` and a value of `y mandatory` would not match it — the snap type is decided
+ * entirely in CSS, per breakpoint, so the attribute stays a boolean switch. Setting it to `y mandatory`
+ * is the bug this hook's history recorded: the rule never matched and `<html>` computed `none`.
  *
  * The attribute is removed on unmount, which is the part that has to be right. A leaked
  * `data-scroll-snap` on `<html>` would silently snap every route visited afterwards, and nothing on the

@@ -126,24 +126,23 @@ const bandTops = (page: Page) =>
   );
 
 test.describe('snap de secciones en la home', () => {
-  test('el tipo de snap está activo en / y es proximity, no mandatory', async ({ page }) => {
+  test('el tipo de snap está activo en / y es mandatory en escritorio, proximity en móvil', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    // Computado: el eje vertical está snapping. Chromium omite `proximity` por ser el default.
-    expect(await snapType(page)).toBe('y');
+    // Computado: Chromium serializa mandatory, y omite proximity por ser la estrictez por defecto.
+    const esMovil = await page.evaluate(() => window.matchMedia('(max-width: 767px)').matches);
+    expect(await snapType(page)).toBe(esMovil ? 'y' : 'y mandatory');
 
-    // La regla existe y no declara `mandatory`. La palabra `proximity` no se puede comprobar acá: el
-    // CSSOM de Chromium la omite igual que al valor computado, porque es la estrictez por defecto. Vive
-    // en el fuente, y el fuente se comprueba en src/styles/scrollSnap.test.ts. Lo que de verdad
-    // distingue una cosa de otra en el navegador es el test del flick, más abajo.
+    // La regla base existe y declara mandatory. proximity vive en el media query móvil, y el fuente se
+    // comprueba en src/styles/scrollSnap.test.ts.
     const regla = await snapRule(page);
     expect(regla, 'existe una regla[data-scroll-snap]').not.toBeNull();
     expect(regla!.text).toContain('scroll-snap-type');
-    expect(regla!.text).not.toContain('mandatory');
+    expect(regla!.text).toContain('mandatory');
   });
 
-  test('las cinco bandas son puntos de snap y el footer no', async ({ page }) => {
+  test('las cinco bandas son puntos de snap y el footer cierra al final', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
@@ -159,9 +158,9 @@ test.describe('snap de secciones en la home', () => {
     }, BANDAS);
 
     for (const b of BANDAS) expect(aligns[b], `${b} es punto de snap`).toBe('start');
-    // FR-005. El footer tiene 182px y no es un punto de snap; con proximity el documento termina donde
-    // termina en lugar de devolver al visitante a la última banda.
-    expect(aligns['footer']).toBe('none');
+    // El footer es más bajo que el viewport, así que con mandatory un start no se alcanza: end lo deja
+    // en el último scroll posible y el documento termina ahí.
+    expect(aligns['footer']).toBe('end');
   });
 
   test('no hay scroll en ninguna otra ruta', async ({ page }) => {
@@ -195,8 +194,9 @@ test.describe('snap de secciones en la home', () => {
     await page.waitForURL((u) => u.pathname === '/');
     await page.waitForFunction(() => document.documentElement.dataset.scrollSnap === 'y');
     expect(await page.evaluate(() => document.documentElement.dataset.scrollSnap)).toBe('y');
-    // `y` y no `y proximity`: Chromium omite la estrictez por defecto del valor computado.
-    expect(await snapType(page)).toBe('y');
+    // `y mandatory` en escritorio; en móvil el media query lo baja a proximity, que Chromium omite.
+    const esMovil = await page.evaluate(() => window.matchMedia('(max-width: 767px)').matches);
+    expect(await snapType(page)).toBe(esMovil ? 'y' : 'y mandatory');
   });
 
   test('con reduced motion no hay snap', async ({ page }) => {
@@ -269,30 +269,42 @@ test.describe('snap de secciones en la home', () => {
     expect(dondeQuedo.arriba).toBeGreaterThanOrEqual(dondeQuedo.headerAbajo - 1);
   });
 
-  test('un flick fuerte atraviesa varias bandas y no es corregido', async ({ page }) => {
-    // SC-008, y la prueba que separa `proximity` de `mandatory`: con mandatory esto volvería a la banda
-    // más cercana. Con proximity el gesto manda.
+  test('un flick fuerte se corrige en escritorio y manda en móvil', async ({ page }) => {
+    // La prueba que separa `mandatory` de `proximity`: en escritorio el gesto se corrige a un punto de
+    // snap, en móvil el gesto manda y la página puede quedar a media banda.
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
+    const esMovil = await page.evaluate(() => window.matchMedia('(max-width: 767px)').matches);
     const tops = await bandTops(page);
     const tercero = tops.find((b) => b.id === '#about-summary')!;
     expect(tercero.top, '#about-summary está en la página').not.toBeNull();
     const padding = await page.evaluate(
       () => parseFloat(window.getComputedStyle(document.documentElement).scrollPaddingTop) || 0
     );
-
-    // A media altura de la banda. Con bandas de 100dvh, el medio de una está lo más lejos posible de
-    // cualquier frontera: es el lugar donde `mandatory` no dejaría parar a nadie y `proximity` sí.
     const viewport = await page.evaluate(() => window.innerHeight);
+    const max = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+
+    // A media altura de la banda: lo más lejos posible de cualquier frontera.
     await desplazarA(page, tercero.top! + viewport / 2);
 
-    const arriba = await page.evaluate(
-      (id) => document.querySelector(id)!.getBoundingClientRect().top,
-      '#about-summary'
-    );
-    // Quedó a media banda, no alineado arriba: la diferencia con el punto de reposo es de media pantalla.
-    expect(Math.abs(arriba + padding)).toBeGreaterThan(viewport * 0.3);
+    if (esMovil) {
+      const arriba = await page.evaluate(
+        (id) => document.querySelector(id)!.getBoundingClientRect().top,
+        '#about-summary'
+      );
+      // Quedó a media banda: la diferencia con el punto de reposo es de media pantalla.
+      expect(Math.abs(arriba + padding)).toBeGreaterThan(viewport * 0.3);
+      return;
+    }
+
+    const scrollY = await page.evaluate(() => window.scrollY);
+    // Con mandatory, el descanso es un punto de snap: alguna banda quedó alineada bajo el header, o el
+    // footer al final. A media banda no se puede quedar.
+    const enUnPunto =
+      tops.some((b) => b.top !== null && Math.abs(b.top - padding - scrollY) < 2) ||
+      Math.abs(max - scrollY) < 2;
+    expect(enUnPunto, `el flick terminó en ${scrollY}, que no es un punto de snap`).toBe(true);
   });
 
   test('el footer es alcanzable y el documento termina ahí', async ({ page }) => {

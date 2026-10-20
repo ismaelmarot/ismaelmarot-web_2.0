@@ -4,6 +4,14 @@ export const StyledFooter = styled.footer<{ $variant: 'minimal' | 'full' }>`
   border-top: 1px solid var(--color-border);
   padding-block: ${({ $variant }) => ($variant === 'minimal' ? 'var(--space-8)' : 'var(--space-16)')};
   background-color: var(--color-bg);
+
+  /* specs/023. The footer is shorter than the viewport, so under mandatory a start alignment is
+     unreachable: its top edge sits below the document's last reachable scroll position, and the browser
+     would pull the visitor back to the last band with no way to settle. end aligns the footer's bottom
+     edge with the viewport's bottom edge, which is exactly that last reachable position, so the footer
+     is the final snap point and stays reachable. Inert on every other route, where the snap type is
+     none. */
+  scroll-snap-align: end;
 `;
 
 export const StyledInner = styled.div`

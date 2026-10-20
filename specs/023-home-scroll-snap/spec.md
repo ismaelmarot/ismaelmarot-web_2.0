@@ -27,10 +27,12 @@ header already links to them by hash. Nothing here makes a section reachable tha
 the same length after this feature as before it, and the existing tests that measure band heights are
 untouched and must keep passing.
 
-## The decision that shapes everything: `proximity`, and only on `/`
+## The decision that shapes everything: `mandatory` on desktop, `proximity` on mobile, only on `/`
 
-**`proximity` over `mandatory`.** Both stop the scroll at a section. They differ entirely in whether the
-visitor can refuse.
+**`mandatory` on desktop, `proximity` on mobile.** The request is that on a desktop the scroll move
+section by section: the visitor stops at a band and cannot rest between two. On a phone the gesture
+keeps a resting place without being forced, because a short document on a small screen does not want to
+be snapped.
 
 |  | `proximity` | `mandatory` |
 |---|---|---|
@@ -41,10 +43,12 @@ visitor can refuse.
 | A band shorter than the viewport | reachable | may be unreachable |
 | Content added above the last band | fine | the last band becomes a trap |
 
-The landing page has a concrete instance of the second-to-last row: **the footer is 182px, less than a
-third of a 667px viewport.** Under `mandatory` it is not a snap point, and a visitor who scrolls into it
-can be pulled back out to the last band with no way to settle. `proximity` has no such failure, which is
-why the report's phrase — "de sección en sección" — is satisfied by it.
+The one concrete cost of `mandatory` is the last row: **the footer is 182px, less than a third of a 667px
+viewport, and it is not a snap point.** A `start` alignment on it is unreachable — its top edge sits
+below the document's last reachable scroll position — so a visitor who scrolls into it is pulled back to
+the last band with no way to settle. The fix is one declaration: the footer declares `scroll-snap-align:
+end`, which aligns its bottom edge with the viewport's bottom edge. That is exactly the last reachable
+scroll position, so the footer is the final snap point and stays reachable.
 
 **Scoped to `/`.** `scroll-snap-type` is a property of the scroll container, and the scroll container is
 `<html>`. Set globally it would reach every route, including `/projects`, whose carousel is already
@@ -141,9 +145,11 @@ reader knows it was a choice and can reverse it.
 - **The fixed header is 52px and `scroll-padding-top` is 64px.** `scroll-padding-top` is what keeps a
   snapped band below the header, and it already exists. Nothing here sets `scroll-margin-top` on the
   bands, because doing so as well would apply the offset twice.
-- **The footer is 182px, shorter than any viewport tested.** It is not a snap point, which under
-  `proximity` is the correct outcome: `scroll-snap-align: start` is not declared on it, so the document
-  ends there without a target to be pulled back to.
+- **The footer is 182px, shorter than any viewport tested.** Under `mandatory` a `start` alignment on it
+  is unreachable, because its top edge is below the last scroll the document can reach, and the browser
+  would pull the visitor back to the last band. It declares `scroll-snap-align: end` instead, which aligns
+  its bottom edge with the viewport's bottom edge — the last reachable position — so it is the final snap
+  point and the document ends there.
 - **A viewport shorter than a band.** No viewport in the matrix is shorter than the smallest band, but the
   feature does not depend on band height being full or tall. `scroll-snap-align: start` works regardless.
 - **Navigating from `/` to another route and back.** The attribute is removed on unmount and set again on
@@ -160,13 +166,17 @@ reader knows it was a choice and can reverse it.
 
 ### Functional Requirements
 
-- **FR-001**: `<html>` MUST have `scroll-snap-type: y proximity` while the landing page is mounted.
+- **FR-001**: `<html>` MUST have `scroll-snap-type: y mandatory` while the landing page is mounted at a
+  viewport of 768px or wider, and `scroll-snap-type: y proximity` below that.
 - **FR-002**: `<html>` MUST NOT have any `scroll-snap-type` on any other route.
 - **FR-003**: The snap type MUST be applied through an attribute on the scroll container, not through a
-  class on a band, because the scroll container is `<html>` and the bands are its descendants.
+  class on a band, because the scroll container is `<html>` and the bands are its descendants. The
+  attribute's value is the literal `y`; the strictness lives in the stylesheet, per breakpoint, because
+  the selector is `html[data-scroll-snap='y']` and a value of `y mandatory` would not match it.
 - **FR-004**: The five bands — hero, projects, technologies, about and contact — MUST declare
   `scroll-snap-align: start`.
-- **FR-005**: The footer MUST NOT declare `scroll-snap-align`.
+- **FR-005**: The footer MUST declare `scroll-snap-align: end`, so that under `mandatory` it is the final
+  snap point and stays reachable rather than being pulled back to the last band.
 - **FR-006**: No band's size, padding, content or order may change.
 - **FR-007**: `scroll-behavior` MUST NOT change.
 - **FR-008**: With `prefers-reduced-motion: reduce`, `<html>` MUST NOT have a vertical snap type.
@@ -190,17 +200,19 @@ reader knows it was a choice and can reverse it.
 
 ### Measurable Outcomes
 
-- **SC-001**: The computed `scroll-snap-type` on `<html>` is `y proximity` on `/`.
+- **SC-001**: The computed `scroll-snap-type` on `<html>` is `y mandatory` on `/` at a viewport of 768px
+  or wider, and `y` (the serialization of `proximity`) below it.
 - **SC-002**: It is `none` on `/projects`, `/about`, `/technologies`, `/contact`, `/blog` and
   `/blogging`.
 - **SC-003**: All five bands have computed `scroll-snap-align: start`.
-- **SC-004**: The footer has none.
+- **SC-004**: The footer has computed `scroll-snap-align: end`.
 - **SC-005**: With `prefers-reduced-motion: reduce`, the computed type on `/` is `none`.
 - **SC-006**: Navigating from `/` to `/projects` leaves the computed type as `none`.
 - **SC-007**: After a slow scroll that ends within the snapping distance of a band, that band's `top` is
   within 2px of the viewport's top plus `scroll-padding-top`.
-- **SC-008**: After a fast flick across several bands, the resting position is more than one band height
-  from where a `proximity` snap would have placed it — that is, the gesture is not overridden.
+- **SC-008**: After a fast flick across several bands at a desktop viewport, the page comes to rest on a
+  snap point rather than where the gesture ended — that is, the gesture is overridden, which is the
+  behaviour `mandatory` buys and `proximity` does not. Below 768px the gesture is not overridden.
 - **SC-009**: A band scrolled to rest is not covered by the fixed header. Measured as the band's heading
   being fully below the header's bottom edge.
 - **SC-010**: No band's height differs from its value before this feature, at any viewport in the matrix.
@@ -223,10 +235,10 @@ existing `hero-band` tests already assert, so a regression there fails a test th
 
 ## Assumptions
 
-- **"De sección en sección" describes a rhythm, not an obligation.** If it was meant as "every scroll must
-  land on a section", then `mandatory` is the correct value and this specification's central decision is
-  wrong. The maintainer chose `proximity` when offered the choice, with the footer and find-on-page as
-  the reasons.
+- **"De sección en sección" is an obligation on desktop.** The request is that the scroll move section by
+  section, so `mandatory` is the correct value at 768px and up. The footer is handled with an `end`
+  alignment, which is the one adjustment `mandatory` required. On a phone the gesture keeps a resting
+  place rather than being forced, which is `proximity`.
 - **The five bands are already full-viewport and stay that way.** Snap works on any element height, so the
   feature does not depend on it, but the bands' sizes predate this and were not revisited.
 - **`scroll-padding-top: 64px` against a 52px header leaves 12px of breathing room** rather than the band

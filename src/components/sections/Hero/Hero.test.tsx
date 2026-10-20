@@ -239,3 +239,71 @@ describe('Hero identity band', () => {
     );
   });
 });
+
+// specs/030, FR-006. The four voices of the Hero appear in order on page load: name, title, tagline and
+// buttons. The animation itself cannot be read from jsdom, so what is asserted is the declaration that
+// produces it — the keyframe, the delay and the fill mode. The fill mode is the part that keeps a voice
+// hidden until its turn, and reduced motion is asserted because without it the voices would stay at
+// opacity 0 for a visitor who asked for no movement.
+describe('Hero entrance order', () => {
+  const defaultProps: HeroProps = {
+    name: 'Ismael Marot',
+    title: 'Web Developer',
+    tagline: 'Building beautiful, functional web experiences.',
+    cta: { label: 'View Projects', href: '/projects' },
+    secondaryCta: { label: 'Contact Me', href: '/contact' },
+  };
+
+  const renderHero = (props: HeroProps = defaultProps) =>
+    render(
+      <MemoryRouter>
+        <Hero {...props} />
+      </MemoryRouter>
+    );
+
+  const cssOf = (element: Element) => getCssForElement(element);
+
+  const voiceCss = () => ({
+    name: cssOf(screen.getByRole('heading', { level: 1 })),
+    title: cssOf(screen.getByText('Web Developer')),
+    tagline: cssOf(screen.getByText(defaultProps.tagline)),
+    buttons: cssOf(screen.getByTestId('hero-cta-group')),
+  });
+
+  it('reveals the name, title, tagline and buttons in that order', () => {
+    renderHero();
+    const v = voiceCss();
+
+    expect(v.name).toContain('animation: fadeIn');
+    expect(v.name).toContain('animation-delay: 0ms');
+
+    expect(v.title).toContain('animation: fadeIn');
+    expect(v.title).toContain('animation-delay: 120ms');
+
+    expect(v.tagline).toContain('animation: fadeInUp');
+    expect(v.tagline).toContain('animation-delay: 240ms');
+
+    expect(v.buttons).toContain('animation: scaleIn');
+    expect(v.buttons).toContain('animation-delay: 360ms');
+  });
+
+  it('holds every voice hidden until its delay elapses, so none flashes in early', () => {
+    renderHero();
+    const v = voiceCss();
+
+    expect(v.name).toContain('both');
+    expect(v.title).toContain('both');
+    expect(v.tagline).toContain('both');
+    expect(v.buttons).toContain('both');
+  });
+
+  it('turns the reveal off under reduced motion instead of leaving the voices hidden', () => {
+    renderHero();
+    const v = voiceCss();
+
+    for (const css of [v.name, v.title, v.tagline, v.buttons]) {
+      expect(css).toContain('@media (prefers-reduced-motion: reduce)');
+      expect(css).toContain('animation: none');
+    }
+  });
+});

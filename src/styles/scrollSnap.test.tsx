@@ -31,11 +31,13 @@ const globals = () => sinComentarios(readFileSync(`${process.cwd()}/src/styles/g
 describe('la regla que activa el snap', () => {
   it('está detrás del atributo, no en todas las páginas', () => {
     // El contenedor de scroll es <html>. Ponerlo sin atributo lo aplicaría a /projects y a su carousel.
-    expect(globals()).toMatch(/html\[data-scroll-snap=['"]y['"]\]\s*\{\s*scroll-snap-type:\s*y\s+proximity/);
+    expect(globals()).toMatch(/html\[data-scroll-snap=['"]y['"]\]\s*\{\s*scroll-snap-type:\s*y\s+mandatory/);
   });
 
-  it('no dice mandatory en ninguna parte', () => {
-    expect(globals()).not.toContain('mandatory');
+  it('es mandatory en escritorio y proximity en móvil', () => {
+    // La solicitud: en desktop el scroll salta de sección en sección; en móvil se mantiene flexible.
+    expect(globals()).toContain('scroll-snap-type: y mandatory');
+    expect(globals()).toMatch(/@media \(max-width: 767px\)[\s\S]*?scroll-snap-type:\s*y\s+proximity/);
   });
 
   it('conserva el scroll-padding-top que ya separaba al header', () => {
@@ -47,6 +49,15 @@ describe('la regla que activa el snap', () => {
     // Amendment 1: no pedido, decidido a propósito y anotado para poder revertirlo.
     const bloque = globals().slice(globals().indexOf('prefers-reduced-motion'));
     expect(bloque).toMatch(/html\[data-scroll-snap=['"]y['"]\]\s*\{\s*scroll-snap-type:\s*none/);
+  });
+
+  it('el footer es el último punto de snap, alineado al final para que quepa', () => {
+    // El footer es más bajo que el viewport, así que con mandatory un start no se alcanza: el final es
+    // el único alineamiento que deja al footer en el último scroll posible.
+    const footer = sinComentarios(
+      readFileSync(`${process.cwd()}/src/components/layout/Footer/Footer.styles.ts`, 'utf-8')
+    );
+    expect(footer).toContain('scroll-snap-align: end');
   });
 
   it('no duplica el offset del header con scroll-margin-top', () => {
