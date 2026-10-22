@@ -1,5 +1,11 @@
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 import { tokens } from '@/styles/tokens';
+
+const noMotion = css`
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+`;
 
 /* The shell is `SectionSummary`'s, value for value: padding-block, the 100vh fallback with the
    100dvh that follows it, and centring by grid rather than by flexbox. It is repeated rather than
@@ -54,13 +60,22 @@ export const StyledContactBandInner = styled.div`
    because the address was the display; the request now makes the question the display, so it reads
    --text-display-section, the token the "Sobre mí" heading already uses. The address keeps its own
    token, whose ceiling is one step below, so the two cannot compete. */
-export const StyledContactBandTitle = styled.h2`
+export const StyledContactBandTitle = styled.h2<{ $visible: boolean }>`
   margin: 0;
   font-size: var(--text-display-section);
   font-weight: ${tokens.fontWeights.bold};
   line-height: 1.05;
   letter-spacing: -0.01em;
   color: ${tokens.colors.textPrimary};
+
+  /* First voice, the hero's headline treatment. */
+  ${({ $visible }) =>
+    $visible &&
+    css`
+      animation: fadeIn var(--duration-slow) var(--ease-out) both;
+      animation-delay: 0ms;
+    `}
+  ${noMotion}
 `;
 
 /* specs/025: what happens after the question. specs/028 moves it onto --text-large-subtitle, the token
@@ -70,7 +85,7 @@ export const StyledContactBandTitle = styled.h2`
    the address's 18px floor and reversed the hierarchy. The sentence is not the display; it stays the
    smallest voice at a phone, under a 40px question and an 18px address, and it carries the same relation
    "Sobre mí" already lives with: a 20px description under a section-scale heading. */
-export const StyledContactBandDescription = styled.p`
+export const StyledContactBandDescription = styled.p<{ $visible: boolean }>`
   margin: 0;
   font-size: var(--text-large-subtitle);
   font-weight: ${tokens.fontWeights.normal};
@@ -78,6 +93,15 @@ export const StyledContactBandDescription = styled.p`
   letter-spacing: -0.005em;
   color: ${tokens.colors.textSecondary};
   max-width: 60ch;
+
+  /* Second voice, the hero's tagline treatment. */
+  ${({ $visible }) =>
+    $visible &&
+    css`
+      animation: fadeInUp var(--duration-slow) var(--ease-out) both;
+      animation-delay: 120ms;
+    `}
+  ${noMotion}
 `;
 
 /* The top row: the networks on the left and the address on the right.
@@ -92,7 +116,7 @@ export const StyledContactBandDescription = styled.p`
 
    `align-items: center` because the network marks are 44px squares and the address is a line of text
    whose height now depends on its size. Centring keeps them looking related at any of them. */
-export const StyledContactBandRow = styled.div`
+export const StyledContactBandRow = styled.div<{ $visible: boolean }>`
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
@@ -102,6 +126,17 @@ export const StyledContactBandRow = styled.div`
     grid-template-columns: 1fr;
     gap: ${tokens.space[5]};
   }
+
+  /* Fourth and last voice, the hero's own closing delay. The hover moves of the networks and the
+     address are transforms on the children, so the row's own translateY(0) does not reach them and
+     the hero's 'both' fill mode is kept. */
+  ${({ $visible }) =>
+    $visible &&
+    css`
+      animation: fadeInUp var(--duration-slow) var(--ease-out) both;
+      animation-delay: 360ms;
+    `}
+  ${noMotion}
 `;
 
 /* The question, the sentence and the call to action. A column aligned to the start, so the button sits
@@ -122,7 +157,7 @@ export const StyledContactBandCopy = styled.div`
    on a black surface that colour is the background, so inheriting it would leave this button with no
    visible focus indicator at all — a WCAG 2.4.7 failure on the band's only control. Asserted rather
    than assumed. */
-export const StyledContactBandCta = styled.a`
+export const StyledContactBandCta = styled.a<{ $visible: boolean }>`
   display: inline-flex;
   align-items: center;
   /* Left-aligned beneath the sentence, inside the copy block. align-self rather than margin-left:auto
@@ -150,7 +185,20 @@ export const StyledContactBandCta = styled.a`
     outline-offset: 3px;
   }
 
+  /* Third voice, the hero's button entrance. 'backwards' rather than the hero's 'both' because the
+     hover state below speaks in transform and opacity, which a retained scale(1)/opacity:1 final
+     frame would override — the CTA would stop hovering after the reveal. With 'backwards' the
+     from-state is held during the delay and afterwards the element returns to its own
+     declarations, identical on a still page and alive on hover. */
+  ${({ $visible }) =>
+    $visible &&
+    css`
+      animation: scaleIn var(--duration-slow) var(--ease-out) backwards;
+      animation-delay: 240ms;
+    `}
+
   @media (prefers-reduced-motion: reduce) {
+    animation: none;
     transition: none;
 
     &:hover {

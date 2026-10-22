@@ -1,5 +1,14 @@
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 import { tokens } from '@/styles/tokens';
+
+/* FR-006: the sequence of delay values that opens the hero (0/120/240/360ms) and through that
+   the sequencing of delay values that each band of the landing page applies to its own voices when
+   the observer reports the band in view. */
+const noMotion = css`
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+`;
 
 export const StyledSectionSummary = styled.section<{ $background: 'default' | 'muted' }>`
   padding-block: ${tokens.space[16]};
@@ -41,23 +50,42 @@ export const StyledSectionSummaryContent = styled.div`
   gap: ${tokens.space[6]};
 `;
 
-export const StyledSectionSummaryTitle = styled.h2`
+export const StyledSectionSummaryTitle = styled.h2<{ $visible: boolean }>`
   font-size: ${tokens.fontSizes['2xl']};
   font-weight: ${tokens.fontWeights.bold};
   color: ${tokens.colors.textPrimary};
   line-height: ${tokens.lineHeights.display};
   margin: 0;
+
+  /* First voice, the hero's own opening: the title fades in with no delay, and the 'both' fill
+     mode holds the from-state while the delay runs. */
+  ${({ $visible }) =>
+    $visible &&
+    css`
+      animation: fadeIn var(--duration-slow) var(--ease-out) both;
+      animation-delay: 0ms;
+    `}
+  ${noMotion}
 `;
 
-export const StyledSectionSummaryDescription = styled.p`
+export const StyledSectionSummaryDescription = styled.p<{ $visible: boolean }>`
   font-size: ${tokens.fontSizes.lg};
   color: ${tokens.colors.textSecondary};
   line-height: ${tokens.lineHeights.relaxed};
   max-width: 640px;
   margin: 0;
+
+  /* Second voice: the description rises into place, as the hero's tagline does below the band. */
+  ${({ $visible }) =>
+    $visible &&
+    css`
+      animation: fadeInUp var(--duration-slow) var(--ease-out) both;
+      animation-delay: 120ms;
+    `}
+  ${noMotion}
 `;
 
-export const StyledSectionSummaryCta = styled.a`
+export const StyledSectionSummaryCta = styled.a<{ $visible: boolean }>`
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -82,6 +110,16 @@ export const StyledSectionSummaryCta = styled.a`
     outline: 2px solid ${tokens.colors.focus};
     outline-offset: 2px;
   }
+
+  /* Third voice, the hero's own button entrance. Its hover is background-only, so the scale(1)
+     that the 'both' fill mode leaves behind cannot smother anything. */
+  ${({ $visible }) =>
+    $visible &&
+    css`
+      animation: scaleIn var(--duration-slow) var(--ease-out) both;
+      animation-delay: 240ms;
+    `}
+  ${noMotion}
 `;
 
 export const StyledSectionSummaryFeatured = styled.div`

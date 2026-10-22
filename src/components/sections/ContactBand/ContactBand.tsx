@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
 import {
   StyledContactBand,
   StyledContactBandInner,
@@ -32,22 +33,26 @@ export const ContactBand = ({ email, displayEmail, redes, tagline }: ContactBand
   const redesFinales = redes ?? derived.redes;
   const frase = tagline ?? derived.tagline;
 
+  const { ref, isIntersecting } = useIntersectionObserver<HTMLElement>();
+
   return (
-    <StyledContactBand id="contact-summary" aria-label="Contacto">
+    <StyledContactBand ref={ref} id="contact-summary" aria-label="Contacto">
       <StyledContactBandInner data-testid="contact-band-inner">
         <StyledContactBandCopy>
-          <StyledContactBandTitle>¿Tienes un proyecto?</StyledContactBandTitle>
-          <StyledContactBandDescription data-testid="contact-tagline">
+          <StyledContactBandTitle $visible={isIntersecting}>
+            ¿Tienes un proyecto?
+          </StyledContactBandTitle>
+          <StyledContactBandDescription $visible={isIntersecting} data-testid="contact-tagline">
             {frase}
           </StyledContactBandDescription>
 
-          <StyledContactBandCta as={Link} to="/contact">
+          <StyledContactBandCta $visible={isIntersecting} as={Link} to="/contact">
             ir
             <Icon name="arrowRight" size={20} aria-hidden="true" />
           </StyledContactBandCta>
         </StyledContactBandCopy>
 
-        <StyledContactBandRow data-testid="contact-band-row">
+        <StyledContactBandRow $visible={isIntersecting} data-testid="contact-band-row">
           {redesFinales.length > 0 && (
             <StyledContactNetworks aria-label="Redes">
               {redesFinales.map((red) => (
