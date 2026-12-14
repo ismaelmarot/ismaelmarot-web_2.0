@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
-import { createClient } from '@/lib/supabase'
 
 export interface MaintenanceScreenProps {
   slug: string
+  supabase: any
 }
 
-export const MaintenanceScreen: React.FC<MaintenanceScreenProps> = ({ slug }) => {
-  const supabase = createClient()
+export const MaintenanceScreen: React.FC<MaintenanceScreenProps> = ({ slug, supabase }) => {
   const [enabled, setEnabled] = useState<boolean | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -34,7 +33,7 @@ export const MaintenanceScreen: React.FC<MaintenanceScreenProps> = ({ slug }) =>
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-100">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-600 mx-auto mb-4" />
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-600 mx-auto mb-4">&nbsp;</div>
           <p>Cargando estado...</p>
         </div>
       </div>

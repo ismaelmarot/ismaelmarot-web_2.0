@@ -5,7 +5,7 @@ export const createClient = () => {
   const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 
   if (!supabaseUrl || !supabaseKey) {
-    throw new Error('Missing Supabase environment variables')
+    return null
   }
 
   return createBrowserClient(supabaseUrl, supabaseKey)

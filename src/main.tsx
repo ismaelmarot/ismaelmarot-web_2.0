@@ -14,8 +14,8 @@ const SupabaseProvider = ({ children }: { children: React.ReactNode }) => {
     return <div>Cargando estado...</div>
   }
 
-  if (!enabled) {
-    return <MaintenanceScreen slug="portfolio" />
+  if (supabase && !enabled) {
+    return <MaintenanceScreen slug="portfolio" supabase={supabase} />
   }
 
   return children

@@ -19,12 +19,13 @@ export interface SupabaseQuery {
 }
 
 export const useAppStatus = ({ slug, supabase }: UseAppStatusParams): UseAppStatusReturn => {
-  const supabaseClient = supabase as unknown as SupabaseQuery
-  const [enabled, setEnabled] = useState<boolean | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [enabled, setEnabled] = useState<boolean | null>(supabase ? null : true)
+  const [loading, setLoading] = useState(!!supabase)
   const [error, setError] = useState<Error | null>(null)
 
   useEffect(() => {
+    if (!supabase) return
+    const supabaseClient = supabase as unknown as SupabaseQuery
     const fetchStatus = async () => {
       try {
         const { data, error: supaError } = await supabaseClient
@@ -35,23 +36,23 @@ export const useAppStatus = ({ slug, supabase }: UseAppStatusParams): UseAppStat
 
         if (supaError) {
           setError(supaError)
-          setEnabled(null)
+          setEnabled(true)
           setLoading(false)
           return
         }
 
-        setEnabled(data?.enabled ?? null)
+        setEnabled(data?.enabled ?? true)
       } catch (err) {
         console.error('Error fetching app status:', err)
         setError(err instanceof Error ? err : new Error(String(err)))
-        setEnabled(null)
+        setEnabled(true)
       } finally {
         setLoading(false)
       }
     }
 
     fetchStatus()
-  }, [supabaseClient, slug])
+  }, [supabase, slug])
 
   return { enabled, loading, error }
 }
