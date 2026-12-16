@@ -10,3 +10,5 @@ export const createClient = () => {
 
   return createBrowserClient(supabaseUrl, supabaseKey)
 }
+
+export type SupabaseClientInstance = NonNullable<ReturnType<typeof createClient>>

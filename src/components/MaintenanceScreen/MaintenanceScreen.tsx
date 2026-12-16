@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
+import type { SupabaseClientInstance } from '@/lib/supabase'
 
 export interface MaintenanceScreenProps {
   slug: string
-  supabase: any
+  supabase: SupabaseClientInstance
 }
 
 export const MaintenanceScreen: React.FC<MaintenanceScreenProps> = ({ slug, supabase }) => {
